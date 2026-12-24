@@ -3,6 +3,7 @@ services:
     name: farmx
     runtime: node
     plan: free
+    region: frankfurt
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /health
@@ -16,7 +17,3 @@ services:
         generateValue: true
       - key: DB_POOL_MAX
         value: "5"
-      - key: GROQ_API_KEY
-        sync: false
-      - key: REFRESH_KEY
-        sync: false
