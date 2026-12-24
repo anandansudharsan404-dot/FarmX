@@ -79,7 +79,7 @@ router.post("/add", async (req, res, next) => {
     await db.query(
       `INSERT INTO cart_items (user_id, product_id, qty)
        VALUES (?, ?, ?)
-       ON DUPLICATE KEY UPDATE qty = qty + VALUES(qty)`,
+       ON CONFLICT (user_id, product_id) DO UPDATE SET qty = cart_items.qty + EXCLUDED.qty`,
       [userId, productId, qty]
     );
 
