@@ -1,5 +1,5 @@
 
-# FreshGuard AI — Farm E-commerce (Express + EJS + MySQL)
+# Farmx AI — Farm E-commerce (Express + EJS + MySQL)
 
 A farm marketplace like the dashboard design: buy crops & fertilizers, rent equipment, cart, checkout, orders, market prices.
 
