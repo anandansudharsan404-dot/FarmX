@@ -365,51 +365,10 @@ async function fetchAcropPrices() {
 }
 
 /* =====================================================
-   DATABASE SETUP
+   DATABASE
 ===================================================== */
 
-async function ensureMarketTable() {
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS market_prices (
-      id INT AUTO_INCREMENT PRIMARY KEY,
-      crop VARCHAR(100) NOT NULL,
-      market VARCHAR(150) NOT NULL,
-      price DECIMAL(12,2) NOT NULL,
-      min_price DECIMAL(12,2) NULL,
-      max_price DECIMAL(12,2) NULL,
-      arrival_date VARCHAR(30) NULL,
-      price_unit VARCHAR(30) NOT NULL DEFAULT 'quintal',
-      change_pct DECIMAL(8,2) NOT NULL DEFAULT 0,
-      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        ON UPDATE CURRENT_TIMESTAMP,
-      UNIQUE KEY uq_crop_market (crop, market)
-    )
-  `);
-}
-
-// MySQL has no "ADD COLUMN IF NOT EXISTS", so check information_schema first.
-async function ensureColumn(table, column, definition) {
-  const [rows] = await db.query(
-    `SELECT COUNT(*) AS cnt
-     FROM information_schema.COLUMNS
-     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?`,
-    [table, column]
-  );
-
-  if (!rows[0].cnt) {
-    await db.query(
-      `ALTER TABLE \`${table}\` ADD COLUMN \`${column}\` ${definition}`
-    );
-    console.log(`[Database] Added ${table}.${column}`);
-  }
-}
-
-// routes/auth.js saves the user's location together with coordinates.
-async function ensureUserColumns() {
-  await ensureColumn("users", "location", "VARCHAR(150) NULL");
-  await ensureColumn("users", "lat", "DECIMAL(10,7) NULL");
-  await ensureColumn("users", "lng", "DECIMAL(10,7) NULL");
-}
+// Schema is managed through the Supabase PostgreSQL migration.
 
 /* =====================================================
    AI MARKET INSIGHT
@@ -517,13 +476,14 @@ async function updateMarketPrices() {
           arrival_date, price_unit, change_pct
         )
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        ON DUPLICATE KEY UPDATE
-          price = VALUES(price),
-          min_price = VALUES(min_price),
-          max_price = VALUES(max_price),
-          arrival_date = VALUES(arrival_date),
-          price_unit = VALUES(price_unit),
-          change_pct = VALUES(change_pct)`,
+        ON CONFLICT (crop, market) DO UPDATE SET
+          price = EXCLUDED.price,
+          min_price = EXCLUDED.min_price,
+          max_price = EXCLUDED.max_price,
+          arrival_date = EXCLUDED.arrival_date,
+          price_unit = EXCLUDED.price_unit,
+          change_pct = EXCLUDED.change_pct,
+          updated_at = NOW()`,
         [
           record.crop,
           record.market,
@@ -705,9 +665,8 @@ app.use((err, req, res, next) => {
 
 async function startServer() {
   try {
-    await ensureMarketTable();
-    await ensureUserColumns();
-    console.log("[Database] Tables are ready.");
+    await db.query("SELECT 1");
+    console.log("[Database] Supabase PostgreSQL connection verified.");
   } catch (error) {
     console.error("[Database] Initialization failed:", error.message);
   }
