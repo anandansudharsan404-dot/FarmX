@@ -637,6 +637,17 @@ app.use("/orders", require("./routes/orders"));
 app.use("/market", require("./routes/market"));
 app.use("/ai", require("./routes/ai"));
 
+// Lightweight platform health check (also verifies the database connection).
+app.get("/health", async (req, res) => {
+  try {
+    await db.query("SELECT 1");
+    res.status(200).json({ ok: true, service: "FarmX", database: "connected" });
+  } catch (error) {
+    console.error("[Health] Database check failed:", error.message);
+    res.status(503).json({ ok: false, service: "FarmX", database: "unavailable" });
+  }
+});
+
 /* =====================================================
    404 AND ERROR HANDLERS
 ===================================================== */
@@ -671,7 +682,7 @@ async function startServer() {
     console.error("[Database] Initialization failed:", error.message);
   }
 
-  app.listen(PORT, () => {
+  app.listen(PORT, "0.0.0.0", () => {
     console.log(`Farmer One running at http://localhost:${PORT}`);
 
     // Initial price refresh.
