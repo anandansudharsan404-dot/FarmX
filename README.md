@@ -1,49 +1,30 @@
+# FarmX
 
-# Farmx AI — Farm E-commerce (Express + EJS + MySQL)
+Farmer-focused agriculture marketplace and information website built with Node.js, Express, EJS and Supabase PostgreSQL.
 
-A farm marketplace like the dashboard design: buy crops & fertilizers, rent equipment, cart, checkout, orders, market prices.
+## Stack
+- Node.js + Express + EJS
+- Supabase PostgreSQL (server-side `pg` driver)
+- Express sessions and bcrypt password hashing
+- ACROP market-price collection and optional Groq AI market insight
 
-## Setup
+## Run locally
+1. Install Node.js 22 or later.
+2. Copy `.env.example` to `.env`.
+3. Set `DATABASE_URL` to the Supabase PostgreSQL **Session pooler** connection string (IPv4-compatible).
+4. Set a long random `SESSION_SECRET`.
+5. Run `npm install`.
+6. Run `npm run seed` to insert the catalogue and sample market prices.
+7. Run `npm start` and open `http://localhost:3001`.
 
-```bash
-# 1. Create DB + tables + demo data
-cp .env.example .env        # fill in your MySQL password
-npm install
-npm run seed                # creates tables + demo products/users/market prices
+Never commit `.env`, database passwords, service-role keys, or AI API keys.
 
-# 2. Run
-npm start                   # http://localhost:3000
-```
+## Supabase database
+The production schema is managed by the SQL migration under `supabase/migrations/`. Tables have Row Level Security enabled and are accessed by the Express server using the server-only PostgreSQL connection string. Do not put the database password or Supabase service-role key in browser JavaScript.
 
-## Demo logins
-| Role   | Email                | Password      |
-|--------|----------------------|---------------|
-| Farmer | ramesh@farm.com      | password123   |
-| Admin  | admin@freshguard.com | password123   |
+## Deploy on Render
+This repository includes `render.yaml`. Connect the GitHub repository to Render and create the web service from the Blueprint. Add the private `DATABASE_URL` value from Supabase Connect → Session pooler. Render generates `SESSION_SECRET`; add optional `GROQ_API_KEY` and `REFRESH_KEY` only if you use those features. The service uses `/health` as its health check.
 
-## Structure
-```
-app.js              entry point
-config/db.js        mysql2 pool
-middleware/auth.js  session guard + cart badge
-routes/             index, auth, products, cart, orders, market
-views/              EJS (layout + pages + partials)
-public/             css, js
-seed.js             create tables + demo data
-database.sql        schema
-```
-
-## Features
-- Register / login (bcrypt hashed passwords, sessions)
-- Category browsing (crops, fertilizers, equipment, rental, essentials) + search
-- Product detail with quantity
-- Cart (add / update qty / remove) with live badge
-- Checkout → order placed inside a MySQL transaction (stock decremented)
-- My Orders + order success page
-- Market prices table
-- Responsive green dashboard theme matching the design
-
-## AI Assistant (right-side chat panel)
-- Add your key to `.env`: `AI_API_KEY`, `AI_MODEL`, optional `AI_API_BASE` for any OpenAI-compatible API (Groq, OpenRouter, Ollama).
-- Click the floating \U0001f916 button (bottom-right) to open the panel.
-- Backend endpoint: `POST /ai/chat` (key stays server-side).
+## Notes
+- The seed script is repeatable and does not create demo users or passwords.
+- Market data shown in the database seed is sample data; scheduled ACROP refresh updates the configured Tiruvallur market.
