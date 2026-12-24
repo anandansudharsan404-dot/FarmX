@@ -7,12 +7,16 @@ Help farmers with: crop selection, fertilizer advice (urea, DAP, NPK usage), pes
 Keep answers short (under 120 words), friendly, practical, and use simple English. If asked about orders/cart, tell them to check the Orders or Cart page.`;
 
 const GROQ_API_URL =
-  process.env.GROQ_API_BASE || "https://api.groq.com/openai/v1/chat/completions";
+  process.env.AI_URL || "https://api.groq.com/openai/v1/chat/completions";
 const GROQ_MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
 
 router.post("/chat", async (req, res) => {
   const { message, history = [] } = req.body;
   if (!message) return res.status(400).json({ error: "Empty message" });
+
+  if (!process.env.GROQ_API_KEY) {
+    return res.status(503).json({ error: "AI assistant is not configured yet." });
+  }
 
   try {
     const response = await fetch(GROQ_API_URL, {
