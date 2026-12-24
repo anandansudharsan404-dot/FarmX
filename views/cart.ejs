@@ -1,0 +1,43 @@
+
+<h2>🛒 Your Cart</h2>
+
+<% if (!items.length) { %>
+  <div class="empty-state">
+    <span>🛒</span>
+    <p>Your cart is empty.</p>
+    <a href="/products" class="btn btn-primary">Start Shopping →</a>
+  </div>
+<% } else { %>
+  <div class="cart-wrap">
+    <div class="cart-items">
+      <% items.forEach(i => { %>
+        <div class="cart-item">
+          <span class="ci-emoji"><%= i.emoji %></span>
+          <div class="ci-info">
+            <strong><%= i.name %></strong>
+            <small>₹ <%= i.price.toLocaleString('en-IN') %> / <%= i.unit %><%= i.is_rental ? ' · Rental' : '' %></small>
+          </div>
+          <form method="post" action="/cart/update" class="qty">
+            <input type="hidden" name="product_id" value="<%= i.product_id %>" />
+            <button class="qty-btn" name="qty" value="<%= i.qty - 1 %>">−</button>
+            <span class="qty-val"><%= i.qty %></span>
+            <button class="qty-btn" name="qty" value="<%= i.qty + 1 %>">+</button>
+          </form>
+          <span class="ci-price">₹ <%= (i.qty * i.price).toLocaleString('en-IN') %></span>
+          <form method="post" action="/cart/remove">
+            <input type="hidden" name="product_id" value="<%= i.product_id %>" />
+            <button class="remove-btn" title="Remove">✕</button>
+          </form>
+        </div>
+      <% }) %>
+    </div>
+    <aside class="cart-summary">
+      <h3>Order Summary</h3>
+      <div class="row"><span>Subtotal</span><span>₹ <%= total.toLocaleString('en-IN') %></span></div>
+      <div class="row"><span>Delivery</span><span class="free">FREE</span></div>
+      <div class="row total"><span>Total</span><span>₹ <%= total.toLocaleString('en-IN') %></span></div>
+      <a href="/orders/checkout" class="btn btn-primary btn-block">Proceed to Checkout →</a>
+      <a href="/products" class="link-btn center">← Continue shopping</a>
+    </aside>
+  </div>
+<% } %>

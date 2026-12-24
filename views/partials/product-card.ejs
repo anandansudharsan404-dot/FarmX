@@ -1,0 +1,18 @@
+
+<div class="p-card">
+  <a href="/products/<%= p.id %>" class="p-img"><span><%= p.emoji %></span></a>
+  <div class="p-body">
+    <h3><%= p.name %></h3>
+    <p class="p-price">₹ <%= p.price.toLocaleString('en-IN') %> <small>/ <%= p.unit %></small></p>
+    <% if (!p.is_rental && p.stock !== undefined) { %><p class="p-stock"><%= p.stock > 0 ? 'In stock: ' + p.stock : 'Out of stock' %></p><% } %>
+    <div class="p-actions">
+      <form class="add-cart" method="post" action="/cart/add">
+        <input type="hidden" name="product_id" value="<%= p.id %>" />
+        <!-- <button class="btn btn-primary btn-sm" <%= !user ? 'data-requires-login' : '' %>>
+          <%= p.is_rental ? 'Rent Now' : 'Buy Now' %>
+        </button> -->
+      </form>
+      <span class="rating">★ <%= p.rating %> (<%= p.rating_count %>)</span>
+    </div>
+  </div>
+</div>

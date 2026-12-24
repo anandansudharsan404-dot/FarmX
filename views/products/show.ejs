@@ -1,0 +1,63 @@
+<div class="detail">
+  <div class="detail-img">
+    <img
+      src="<%= product.image_url %>"
+      alt="<%= product.name %>"
+      onerror="this.src='/images/product-placeholder.png'"
+    >
+  </div>
+
+  <div class="detail-body">
+    <p class="crumb">
+      <a href="/products">Shop</a> / <%= product.category_name %>
+    </p>
+
+    <h1><%= product.name %></h1>
+
+    <p class="rating">
+      ★ <%= product.rating %> (<%= product.rating_count %> reviews)
+    </p>
+
+    <p class="detail-price">
+      ₹ <%= Number(product.price).toLocaleString('en-IN') %>
+      <small>/ <%= product.unit %></small>
+    </p>
+
+    <p class="desc"><%= product.description %></p>
+
+    <p class="p-stock">
+      <%= !product.is_rental
+        ? (product.stock > 0
+          ? '✔ In stock (' + product.stock + ')'
+          : '✖ Out of stock')
+        : '✔ Available for rent' %>
+    </p>
+
+    <form class="add-cart qty-form" method="post" action="/cart/add">
+      <input type="hidden" name="product_id" value="<%= product.id %>">
+
+      <div class="qty">
+        <button type="button" class="qty-btn" data-delta="-1">−</button>
+        <input type="number" name="qty" value="1" min="1">
+        <button type="button" class="qty-btn" data-delta="1">+</button>
+      </div>
+
+      <button
+        class="btn btn-primary"
+        <%= !user ? 'data-requires-login' : '' %>
+      >
+        <%= product.is_rental ? 'Rent Now' : 'Add to Cart' %>
+      </button>
+    </form>
+  </div>
+</div>
+
+<% if (related && related.length) { %>
+  <h2 class="mt">Related Products</h2>
+
+  <div class="product-grid">
+    <% related.forEach(p => { %>
+      <%- include('../partials/product-card', { p }) %>
+    <% }) %>
+  </div>
+<% } %>

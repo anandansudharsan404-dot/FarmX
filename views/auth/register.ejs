@@ -1,0 +1,17 @@
+
+<div class="auth-wrap">
+  <form method="post" class="card auth-card">
+    <h2>🌱 Join Farmx AI</h2>
+    <p class="muted">Create your farmer account</p>
+    <% if (error) { %><div class="alert error"><%= error %></div><% } %>
+    <label>Full Name<input name="name" required placeholder="Ramesh Kumar" /></label>
+    <label>Email<input type="email" name="email" required placeholder="you@farm.com" /></label>
+    <label>Password<input type="password" name="password" required minlength="6" placeholder="Min 6 characters" /></label>
+    <label>Location
+      <input name="location" class="js-location-input" placeholder="Detecting your location..." />
+      <small class="muted" style="font-weight:400">📍 Auto-detected from your device — edit if needed.</small>
+    </label>
+    <button class="btn btn-primary btn-block">Register</button>
+    <p class="center muted">Already have an account? <a href="/auth/login">Login</a></p>
+  </form>
+</div>

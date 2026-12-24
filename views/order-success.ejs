@@ -1,0 +1,15 @@
+
+<div class="success-box">
+  <div class="success-icon">✔</div>
+  <h1>Order Placed Successfully!</h1>
+  <p>Order <strong>#<%= order.id %></strong> · ₹ <%= order.total.toLocaleString('en-IN') %> · <%= order.status %></p>
+  <div class="card pad left">
+    <% items.forEach(i => { %>
+      <div class="row"><span><%= i.emoji %> <%= i.name %> × <%= i.qty %></span><span>₹ <%= (i.qty * i.price).toLocaleString('en-IN') %></span></div>
+    <% }) %>
+  </div>
+  <div class="success-actions">
+    <a href="/orders" class="btn btn-primary">View My Orders</a>
+    <a href="/products" class="btn btn-outline">Continue Shopping</a>
+  </div>
+</div>

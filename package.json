@@ -1,0 +1,25 @@
+{
+  "name": "freshguard",
+  "version": "1.0.0",
+  "description": "FreshGuard AI - Farm e-commerce (crops, fertilizers, equipment rental)",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js",
+    "seed": "node seed.js"
+  },
+  "dependencies": {
+    "axios": "^1.20.0",
+    "bcryptjs": "^2.4.3",
+    "cheerio": "^1.2.0",
+    "dotenv": "^16.6.1",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-ejs-layouts": "^2.5.1",
+    "express-session": "^1.18.1",
+    "init": "^0.1.2",
+    "mysql2": "^3.11.5",
+    "node": "^26.12.1",
+    "node-cron": "^4.6.0"
+  }
+}

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title> FarmX </title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="translate-widget.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+</head>
+
+<body>
+  <aside class="sidebar">
+    <a href="/" class="brand">
+      <span class="brand-icon">🌱</span>
+      <span><strong> FarmX </strong><small>Better Farms · Brighter Future</small></span>
+    </a>
+    <nav class="side-nav">
+      <a href="/" class="<%= title && title.includes('FreshGuard') ? 'active' : '' %>">🏠 Home</a>
+      <a href="/products?category=crops">🌾 Buy Crops</a>
+      <a href="/products?category=fertilizers">🧪 Buy Fertilizer</a>
+      <a href="/products?category=equipment">🚜 Farm Equipment</a>
+      <a href="/products?category=rental">🛠️ Rent Equipment</a>
+      <a href="/products?category=essentials">🌱 Agri Essentials</a>
+      <a href="/orders">📦 My Orders</a>
+      <a href="/cart">🛒 Cart <% if (cartCount> 0) { %><span class="badge">
+            <%= cartCount %>
+          </span>
+          <% } %></a>
+      <a href="/market">📊 Market Prices</a>
+      <!-- <a href="/support">🎧 Support</a> -->
+    </nav>
+    <div class="side-promo">
+      <div class="promo-emoji">🌾</div>
+      <h3>Healthy Crops<br />Higher Profits</h3>
+      <p>Everything you need for a better harvest.</p>
+      <a href="/products" class="btn btn-light btn-block">Explore Now →</a>
+    </div>
+    <% if (user) { %>
+      <div class="side-user">
+        <span class="avatar">👨‍🌾</span>
+        <div><strong>
+            <%= user.name %>
+          </strong><small>
+            <%= user.role %>
+          </small></div>
+        <form method="post" action="/auth/logout"><button class="link-btn" title="Logout">⏻</button></form>
+      </div>
+      <% } %>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <form action="/products" method="get" class="search">
+        <span>🔍</span>
+        <input type="text" name="search" placeholder="Search for crops, fertilizers, equipment..." />
+      </form>
+      <div class="topbar-right">
+        <span class="location">📍 <%= user ? user.location : 'Thiruvallur, TN' %> ▾</span>
+       
+        <div class="lang-switcher" title="Change language">
+  
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="9"></circle>
+    <path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"></path>
+  </svg>
+  <select id="langSelect" aria-label="Select language" class="notranslate">
+    <option value="en">English</option>
+    <option value="ta">தமிழ்</option>
+    <option value="hi">हिन्दी</option>
+    <option value="te">తెలుగు</option>
+    <option value="kn">ಕನ್ನಡ</option>
+    <option value="ml">മലയാളം</option>
+    <option value="mr">मराठी</option>
+  </select>
+</div>
+ 
+<div id="google_translate_element"></div>
+ 
+<script>
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement({
+      pageLanguage: 'en',
+      includedLanguages: 'en,ta,hi,te,kn,ml,bn,mr',
+      autoDisplay: false
+    }, 'google_translate_element');
+    syncDropdownFromCookie();
+  }
+ 
+  // Show the currently active language after a page reload
+  function syncDropdownFromCookie() {
+    var m = document.cookie.match(/googtrans=\/[^/]+\/([^;]+)/);
+    var sel = document.getElementById('langSelect');
+    if (m && sel) sel.value = m[1];
+  }
+ 
+  document.getElementById('langSelect').addEventListener('change', function () {
+    var lang = this.value;
+ 
+    // English = go back to the original page: clear Google's cookie and reload
+    if (lang === 'en') {
+      resetToEnglish();
+      return;
+    }
+ 
+    var combo = document.querySelector('.goog-te-combo');
+    if (!combo) return; // Google script not ready yet
+    combo.value = lang;
+    combo.dispatchEvent(new Event('change'));
+  });
+ 
+  function resetToEnglish() {
+    var expired = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+    var host = location.hostname;
+    document.cookie = expired;
+    document.cookie = expired + ' domain=' + host + ';';
+    document.cookie = expired + ' domain=.' + host + ';';
+    // also clear on parent domain (e.g. .example.com for www.example.com)
+    var parts = host.split('.');
+    if (parts.length > 2) {
+      document.cookie = expired + ' domain=.' + parts.slice(-2).join('.') + ';';
+    }
+    location.reload();
+  }
+</script>
+<script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+ 
+
+
+        
+
+        <a href="/cart" class="icon-btn">🔔</a>
+        <% if (user) { %>
+          <div class="top-user"><span class="avatar small">👨‍🌾</span>
+            <%= user.name %> ▾
+          </div>
+          <% } else { %>
+            <a href="/auth/login" class="btn btn-primary btn-sm">Login</a>
+            <% } %>
+      </div>
+    </header>
+
+    <div class="content">
+      <%- body %>
+    </div>
+  </main>
+
+
+  <!-- AI Assistant -->
+  <button id="ai-fab" title="Ask Farmer One AI">🤖</button>
+
+  <div id="ai-panel">
+    <div class="ai-head">
+      <span class="ai-avatar">🌱</span>
+      <div><strong>Farmer One AI</strong><small id="ai-status">Online · Farming expert</small></div>
+      <button id="ai-close">✕</button>
+    </div>
+    <div id="ai-messages"></div>
+    <div class="ai-suggestions">
+      <button data-q="Which fertilizer is best for paddy?">Best fertilizer for paddy?</button>
+      <button data-q="How to control pests in tomato plants?">Pest control for tomato</button>
+      <button data-q="Tractor rental cost per day?">Tractor rental cost</button>
+    </div>
+    <form id="ai-form">
+      <input id="ai-input" placeholder="Ask about crops, fertilizer, pests..." autocomplete="off" />
+      <button type="submit">➤</button>
+    </form>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/js/main.js"></script>
+  <script src="/js/location.js"></script>
+  <script src="/js/ai-chat.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,58 @@
+
+<section class="hero">
+  <div class="hero-text">
+    <h1>Everything for Your FarmX<br/>Place</h1>
+    <p>
+      Buy crops • Get quality fertilizers • Rent farm equipment
+      • Shop farming essentials
+    </p>
+    <a href="/products" class="btn btn-primary">
+      Start Shopping →
+    </a>
+  </div>
+
+  <div class="hero-art">
+    <span class="float-emoji">🌱</span>
+    <span class="float-emoji delay">🚜</span>
+    <p class="handwriting">
+      Smart Farming<br/>Better Tomorrow
+    </p>
+  </div>
+</section>
+
+<section class="container">
+  <div class="section-head">
+    <h2>Shop by Category</h2>
+    <a href="/products" class="view-all">View All →</a>
+  </div>
+
+  <div class="cat-grid">
+    <% (categories || []).forEach(c => { %>
+      <a href="/products?category=<%= c.slug %>" class="cat-card">
+        <span class="cat-emoji"><%= c.emoji %></span>
+        <h3><%= c.name %></h3>
+        <p><%= c.description %></p>
+      </a>
+    <% }) %>
+  </div>
+</section>
+
+<!--  
+  <aside class="why-panel">
+    <h2>Why Choose FarmX?</h2>
+    <ul>
+      <li><span>✅</span><div><strong>Verified Sellers</strong><small>Trusted & quality products</small></div></li>
+      <li><span>💰</span><div><strong>Best Prices</strong><small>Direct from farmers & suppliers</small></div></li>
+      <li><span>🛠️</span><div><strong>Flexible Rentals</strong><small>Pay only for what you need</small></div></li>
+      <li><span>🎧</span><div><strong>24/7 Support</strong><small>We're here to help</small></div></li>
+    </ul>
+
+    <div class="delivery-note">
+      🚚
+      <div>
+        <strong>Fast & Safe Delivery</strong>
+        <small>To your farm doorstep</small>
+      </div>
+    </div>
+  </aside> -->
+</section>

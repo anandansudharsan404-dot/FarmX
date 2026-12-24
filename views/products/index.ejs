@@ -1,0 +1,25 @@
+
+<div class="section-head">
+  <h2>
+    <% if (activeCategory) { %>
+      <%= categories.find(c => c.slug === activeCategory)?.name || 'Products' %>
+    <% } else { %>All Products<% } %>
+    <% if (search) { %> — “<%= search %>”<% } %>
+  </h2>
+  <span><%= products.length %> items</span>
+</div>
+
+<div class="chip-row">
+  <a href="/products" class="chip <%= !activeCategory ? 'active' : '' %>">All</a>
+  <% categories.forEach(c => { %>
+    <a href="/products?category=<%= c.slug %>" class="chip <%= activeCategory === c.slug ? 'active' : '' %>"><%= c.emoji %> <%= c.name %></a>
+  <% }) %>
+</div>
+
+<% if (!products.length) { %>
+  <p class="empty">No products found. <a href="/products">Browse all →</a></p>
+<% } else { %>
+  <div class="product-grid">
+    <% products.forEach(p => { %><%- include('../partials/product-card', { p }) %><% }) %>
+  </div>
+<% } %>

@@ -1,0 +1,72 @@
+<h2>📊 Market Prices <small class="muted">updated daily</small></h2>
+<div class="card pad" style="max-width:640px;margin-top:24px">
+  <h3>🤖 AI Market Insight <small class="muted">— powered by Farmer One AI</small></h3>
+  <div id="ai-insight" style="margin-top:12px" aria-live="polite"></div>
+  <button id="ai-insight-btn" class="btn btn-primary btn-sm" style="margin-top:12px" onclick="loadInsight()">✨ Generate
+    AI Advice</button>
+</div>
+
+<script>
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  async function loadInsight() {
+    const box = document.getElementById("ai-insight");
+    const btn = document.getElementById("ai-insight-btn");
+
+    btn.disabled = true;
+    box.textContent = "🤖 Analyzing today's prices...";
+
+    try {
+      const r = await fetch("/market/api/insight");
+      const d = await r.json().catch(() => ({}));
+
+      if (r.ok && d.success && d.insight) {
+        box.innerHTML = escapeHtml(d.insight).replace(/\n/g, "<br>");
+        btn.textContent = "🔄 Regenerate";
+      } else {
+        box.textContent = "⚠️ " + (d.error || "Insight unavailable (HTTP " + r.status + ")");
+      }
+    } catch (err) {
+      box.textContent = "⚠️ Failed to load insight. Check your connection.";
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // Auto-load once on page open
+  document.addEventListener("DOMContentLoaded", loadInsight);
+</script>
+<table class="table">
+  <thead>
+    <tr>
+      <th>Crop</th>
+      <th>Market</th>
+      <th>Price (₹/quintal)</th>
+      <th>Change</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% prices.forEach(p=> { %>
+      <tr>
+        <td><strong>
+            <%= p.crop %>
+          </strong></td>
+        <td>
+          <%= p.market %>
+        </td>
+        <td>₹ <%= p.price.toLocaleString('en-IN') %>
+        </td>
+        <td class="<%= p.change_pct >= 0 ? 'up' : 'down' %>">
+          <%= p.change_pct>= 0 ? '▲' : '▼' %> <%= Math.abs(p.change_pct) %>%
+        </td>
+      </tr>
+      <% }) %>
+  </tbody>
+</table>

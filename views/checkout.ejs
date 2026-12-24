@@ -1,0 +1,31 @@
+
+<h2>📦 Checkout</h2>
+
+<% if (error) { %><div class="alert error"><%= error %></div><% } %>
+
+<div class="cart-wrap">
+  <div class="cart-items">
+    <div class="card pad">
+      <h3>Delivery Address</h3>
+      <p><strong><%= user.name %></strong> (<%= user.role %>)</p>
+      <p>📍 <%= user.location %></p>
+      <p>✉️ <%= user.email %></p>
+      <p class="muted">🚚 Fast & safe delivery to your farm doorstep.</p>
+    </div>
+    <div class="card pad">
+      <h3>Payment Method</h3>
+      <label class="pay-opt"><input type="radio" name="pay" checked /> 💵 Cash on Delivery</label>
+      <label class="pay-opt"><input type="radio" name="pay" /> 📱 UPI (GPay / PhonePe)</label>
+    </div>
+  </div>
+  <aside class="cart-summary">
+    <h3>Order Summary</h3>
+    <% items.forEach(i => { %>
+      <div class="row"><span><%= i.emoji %> <%= i.name %> × <%= i.qty %></span><span>₹ <%= (i.qty * i.price).toLocaleString('en-IN') %></span></div>
+    <% }) %>
+    <div class="row total"><span>Total</span><span>₹ <%= total.toLocaleString('en-IN') %></span></div>
+    <form method="post" action="/orders/checkout">
+      <button class="btn btn-primary btn-block">Place Order ✔</button>
+    </form>
+  </aside>
+</div>
