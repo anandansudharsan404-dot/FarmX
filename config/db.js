@@ -5,9 +5,22 @@ if (!process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL is required. Set the Supabase PostgreSQL connection string.");
 }
 
+// pg can replace the explicit TLS options when SSL parameters are in the URL.
+const databaseUrl = new URL(process.env.DATABASE_URL);
+const { readFileSync } = require("fs");
+function readTlsFile(parameter) {
+  const file = databaseUrl.searchParams.get(parameter);
+  return file ? readFileSync(file, "utf8") : undefined;
+}
+const ca = process.env.DATABASE_CA_CERT?.replace(/\\n/g, "\n") || readTlsFile("sslrootcert");
+const cert = readTlsFile("sslcert");
+const key = readTlsFile("sslkey");
+for (const parameter of ["sslmode", "ssl", "uselibpqcompat", "sslcert", "sslkey", "sslrootcert"]) {
+  databaseUrl.searchParams.delete(parameter);
+}
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: true },
+  connectionString: databaseUrl.toString(),
+  ssl: { rejectUnauthorized: true, ...(ca ? { ca } : {}), ...(cert ? { cert } : {}), ...(key ? { key } : {}) },
   max: Number(process.env.DB_POOL_MAX || 5),
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 10000
