@@ -1,0 +1,26 @@
+<section class="schemes-page scheme-details-page" id="scheme-detail" data-scheme-id="<%= scheme.id %>" data-authenticated="<%= user ? 'true' : 'false' %>">
+  <a class="scheme-back" href="/government-schemes">&larr; All government schemes</a>
+  <header class="scheme-detail-head"><div><span class="scheme-level"><%= scheme.government_level === 'central' ? 'Central Government' : 'Tamil Nadu Government' %></span><h1><%= scheme.scheme_name %></h1><p><%= scheme.department %></p></div><span class="scheme-status status-<%= scheme.application_status %>"><%= scheme.application_status.replaceAll('_', ' ') %></span></header>
+  <p class="scheme-detail-lead"><%= scheme.description %></p>
+  <div class="scheme-detail-layout">
+    <div class="scheme-detail-main">
+      <section class="schemes-panel"><h2>Objectives</h2><p class="scheme-prewrap"><%= scheme.objectives %></p></section>
+      <section class="schemes-panel"><h2>Eligibility</h2><p class="scheme-prewrap"><%= scheme.eligibility %></p><p><strong>Potential beneficiaries:</strong> <%= scheme.beneficiaries %></p></section>
+      <section class="schemes-panel"><h2>Benefits</h2><p class="scheme-prewrap"><%= scheme.benefits %></p></section>
+      <section class="schemes-panel"><h2>Required documents</h2><p class="scheme-prewrap"><%= scheme.required_documents %></p></section>
+      <section class="schemes-panel"><h2>Application procedure</h2><p class="scheme-prewrap"><%= scheme.application_process %></p></section>
+      <section class="schemes-panel"><h2>Important conditions</h2><p class="scheme-prewrap"><%= scheme.important_conditions %></p></section>
+    </div>
+    <aside class="scheme-detail-aside schemes-panel">
+      <h2>Apply through the official portal</h2>
+      <p class="schemes-muted">FarmX does not submit applications or guarantee approval. Confirm your current local window and eligibility with the department.</p>
+      <a class="schemes-button schemes-button-primary scheme-apply" href="<%= scheme.official_url %>" target="_blank" rel="noopener noreferrer"><%= scheme.application_status === 'accepting' ? 'Apply now' : 'Check official status' %></a>
+      <button class="schemes-button schemes-button-secondary scheme-save-button" type="button" data-scheme-id="<%= scheme.id %>"><%= user ? 'Save scheme' : 'Sign in to save' %></button>
+      <dl class="scheme-meta"><dt>Category</dt><dd><%= scheme.category %></dd><dt>Application status</dt><dd><%= scheme.verification_note %></dd><dt>State applicability</dt><dd><%= scheme.state_applicability %></dd><dt>Last verified</dt><dd><%= new Date(scheme.last_verified_at).toLocaleDateString() %></dd></dl>
+      <% if (scheme.government_level === 'tamil_nadu') { %><p class="scheme-contact">Tamil Nadu Department of Agriculture: <a href="https://www.tnagriculture.in/Agritech_new/home/contact/en" target="_blank" rel="noopener noreferrer">044 28583323</a></p><% } %>
+      <p class="scheme-source">Source: <a href="<%= scheme.source_url %>" target="_blank" rel="noopener noreferrer">Official government information</a></p>
+    </aside>
+  </div>
+  <p class="eligibility-disclaimer">Preliminary eligibility information only. Final eligibility is determined by the official government department.</p>
+</section>
+<script src="/js/government-schemes.js" defer></script>

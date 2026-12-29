@@ -1,6 +1,9 @@
 
 <div class="p-card">
-  <a href="/products/<%= p.id %>" class="p-img"><span><%= p.emoji %></span></a>
+  <a href="/products/<%= p.id %>" class="p-img">
+    <span><%= p.emoji || ({ crops: '🌾', fertilizers: '🧪', equipment: '🚜', rental: '🛠️', essentials: '🌱' }[p.slug] || ({ 1: '🌾', 2: '🧪', 3: '🚜', 4: '🛠️', 5: '🌱' }[p.category_id]) || '🌱') %></span>
+    <% if (p.image_url) { %><img src="<%= p.image_url %>" alt="<%= p.name %>" loading="lazy" onerror="this.remove()" /><% } %>
+  </a>
   <div class="p-body">
     <h3><%= p.name %></h3>
     <p class="p-price">₹ <%= p.price.toLocaleString('en-IN') %> <small>/ <%= p.unit %></small></p>

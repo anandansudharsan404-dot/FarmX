@@ -4,8 +4,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>try{const t=localStorage.getItem('farmx-theme');document.documentElement.dataset.theme=t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{document.documentElement.dataset.theme='light'}</script>
   <title> FarmX </title>
   <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/plant-analyzer.css" />
+  <link rel="stylesheet" href="/css/government-schemes.css" />
+  <link rel="stylesheet" href="/css/market-prices.css" />
+  <link rel="stylesheet" href="/css/weather.css" />
   <link rel="stylesheet" href="translate-widget.css">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
 </head>
@@ -30,13 +35,15 @@
           <% } %></a>
       <a href="/market">📊 Market Prices</a>
       <!-- <a href="/support">🎧 Support</a> -->
+      <a href="/plant-analyzer" class="<%= title && title.includes('Plant Disease Analyzer') ? 'active' : '' %>">🔬Plant Disease Analyzer</a>
+      <a href="/government-schemes" class="<%= title && title.includes('Government Schemes') ? 'active' : '' %>">🏛️ Government Schemes</a>
     </nav>
-    <div class="side-promo">
+    <!-- <div class="side-promo">
       <div class="promo-emoji">🌾</div>
       <h3>Healthy Crops<br />Higher Profits</h3>
       <p>Everything you need for a better harvest.</p>
       <a href="/products" class="btn btn-light btn-block">Explore Now →</a>
-    </div>
+    </div> -->
     <% if (user) { %>
       <div class="side-user">
         <span class="avatar">👨‍🌾</span>
@@ -57,7 +64,7 @@
         <input type="text" name="search" placeholder="Search for crops, fertilizers, equipment..." />
       </form>
       <div class="topbar-right">
-        <span class="location">📍 <%= user ? user.location : 'Thiruvallur, TN' %> ▾</span>
+        <span class="location">📍 Thiruvallur, Tamil Nadu ▾</span>
        
         <div class="lang-switcher" title="Change language">
   
@@ -66,7 +73,10 @@
     <path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"></path>
   </svg>
   <select id="langSelect" aria-label="Select language" class="notranslate">
-    <option value="en">English</option>
+    <option value="en" selected>English</option>
+    <option value="bn">বাংলা</option>
+    <option value="gu">ગુજરાતી</option>
+    <option value="pa">ਪੰਜਾਬੀ</option>
     <option value="ta">தமிழ்</option>
     <option value="hi">हिन्दी</option>
     <option value="te">తెలుగు</option>
@@ -82,7 +92,7 @@
   function googleTranslateElementInit() {
     new google.translate.TranslateElement({
       pageLanguage: 'en',
-      includedLanguages: 'en,ta,hi,te,kn,ml,bn,mr',
+      includedLanguages: 'en,ta,hi,te,kn,ml,bn,mr,gu,pa',
       autoDisplay: false
     }, 'google_translate_element');
     syncDropdownFromCookie();
@@ -131,6 +141,8 @@
         
 
         <a href="/cart" class="icon-btn">🔔</a>
+        <a href="/weather" class="weather-nav-link">🌤️</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme"></button>
         <% if (user) { %>
           <div class="top-user"><span class="avatar small">👨‍🌾</span>
             <%= user.name %> ▾
@@ -148,12 +160,12 @@
 
 
   <!-- AI Assistant -->
-  <button id="ai-fab" title="Ask Farmer One AI">🤖</button>
+  <button id="ai-fab" title="Ask Farmx AI">🤖</button>
 
   <div id="ai-panel">
     <div class="ai-head">
       <span class="ai-avatar">🌱</span>
-      <div><strong>Farmer One AI</strong><small id="ai-status">Online · Farming expert</small></div>
+      <div><strong>Farmx AI</strong><small id="ai-status">Online · Farming expert</small></div>
       <button id="ai-close">✕</button>
     </div>
     <div id="ai-messages"></div>
@@ -164,13 +176,21 @@
     </div>
     <form id="ai-form">
       <input id="ai-input" placeholder="Ask about crops, fertilizer, pests..." autocomplete="off" />
+      <button id="ai-mic" type="button" class="ai-mic" aria-label="Start voice input" title="Start voice input">🎙</button>
       <button type="submit">➤</button>
     </form>
   </div>
 
+  <div class="ai-voice-controls" aria-live="polite">
+    <span id="ai-voice-status">Voice input ready</span>
+    <button id="ai-voice-stop" type="button" hidden>Stop</button>
+    <button id="ai-voice-cancel" type="button" hidden>Cancel</button>
+  </div>
   <div id="toast" class="toast"></div>
   <script src="/js/main.js"></script>
+  <script src="/js/theme.js"></script>
   <script src="/js/location.js"></script>
+  <script src="/js/voice-input.js"></script>
   <script src="/js/ai-chat.js"></script>
 </body>
 

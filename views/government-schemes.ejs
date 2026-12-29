@@ -1,0 +1,50 @@
+<section class="schemes-page" id="schemes-page" data-authenticated="<%= user ? 'true' : 'false' %>">
+  <header class="schemes-hero">
+    <div><p class="schemes-kicker">Official farmer benefits</p><h1>Government Schemes</h1><p>Find support programmes, check the official status, and open the government source before you apply.</p></div>
+    <a class="schemes-button schemes-button-light" href="/government-schemes/saved">My Saved Schemes</a>
+  </header>
+
+  <section class="schemes-stats" aria-label="Scheme summary">
+    <article><strong id="stat-total">—</strong><span>Available schemes</span></article>
+    <article><strong id="stat-central">—</strong><span>Central Government</span></article>
+    <article><strong id="stat-tn">—</strong><span>Tamil Nadu Government</span></article>
+    <article><strong id="stat-recent">—</strong><span>Updated in 30 days</span></article>
+    <article><strong id="stat-open">—</strong><span>Accepting applications</span></article>
+  </section>
+
+  <section class="schemes-panel" aria-labelledby="scheme-search-title">
+    <div class="schemes-panel-title"><div><p class="schemes-kicker">Explore benefits</p><h2 id="scheme-search-title">Find a scheme</h2></div><span id="scheme-count" class="schemes-muted"></span></div>
+    <div class="scheme-filters">
+      <label class="scheme-search">Search schemes<input id="scheme-search" type="search" placeholder="Name, department, or keyword" autocomplete="off" /></label>
+      <label>Government<select id="scheme-government"><option value="">All governments</option><option value="central">Central Government</option><option value="tamil_nadu">Tamil Nadu Government</option></select></label>
+      <label>Category<select id="scheme-category">
+        <option value="">All categories</option>
+        <option>Farmer Financial Assistance</option><option>Crop Insurance</option><option>Agricultural Loans</option>
+        <option>Subsidies for Seeds and Fertilizers</option><option>Irrigation and Water Management</option>
+        <option>Farm Equipment Subsidies</option><option>Organic Farming</option><option>Soil Health and Testing</option>
+        <option>Horticulture Development</option><option>Women Farmer Support</option>
+        <option>Small and Marginal Farmer Support</option><option>Farmer Training and Development</option>
+      </select></label>
+      <label>Eligibility keyword<input id="scheme-eligibility" type="search" placeholder="e.g. small farmer, tenant" /></label>
+      <label>Application status<select id="scheme-status"><option value="">Any status</option><option value="accepting">Accepting applications</option><option value="window_varies">Window varies</option><option value="ongoing">Ongoing service</option><option value="upcoming">Upcoming</option><option value="closed">Closed</option><option value="verification_required">Verification required</option></select></label>
+    </div>
+    <div class="schemes-grid" id="schemes-grid" aria-live="polite"><p class="schemes-loading">Loading official scheme information...</p></div>
+  </section>
+
+  <section class="schemes-panel eligibility-panel" aria-labelledby="eligibility-title">
+    <p class="schemes-kicker">Optional, no sensitive details</p><h2 id="eligibility-title">Check potentially relevant schemes</h2>
+    <p class="schemes-muted">These answers only help sort public scheme information. FarmX does not determine official eligibility.</p>
+    <form id="eligibility-form" class="eligibility-form">
+      <label>State<select name="state"><option>Tamil Nadu</option><option>Andhra Pradesh</option><option>Karnataka</option><option>Kerala</option><option>Telangana</option><option>Other state</option></select></label>
+      <label>District<input name="district" maxlength="100" placeholder="Optional" /></label>
+      <label>Farmer category<select name="farmerCategory"><option value="">Choose if relevant</option><option>Small farmer</option><option>Marginal farmer</option><option>Other farmer</option><option>Women farmer</option><option>Farmer group</option><option>Tenant farmer</option></select></label>
+      <label>Landholding category<select name="landholding"><option value="">Choose if relevant</option><option>Marginal</option><option>Small</option><option>Other</option><option>Landless / tenant</option></select></label>
+      <label>Crop type<input name="crop" maxlength="100" placeholder="e.g. paddy, banana" /></label>
+      <label>Farming activity<select name="activity"><option value="">Choose if relevant</option><option>Crop farming</option><option>Horticulture</option><option>Irrigation</option><option>Farm machinery</option><option>Soil testing</option><option>Farmer training</option><option>Crop insurance</option><option>Agricultural loan</option></select></label>
+      <button class="schemes-button schemes-button-primary" type="submit">Show potentially relevant schemes</button>
+    </form>
+    <p class="eligibility-disclaimer" id="eligibility-disclaimer">Preliminary eligibility information only. Final eligibility is determined by the official government department.</p>
+    <div class="schemes-grid" id="eligibility-results" hidden></div>
+  </section>
+</section>
+<script src="/js/government-schemes.js" defer></script>

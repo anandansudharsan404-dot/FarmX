@@ -1,0 +1,84 @@
+<section class="plant-page">
+  <header class="plant-page-head">
+    <div>
+      <p class="plant-eyebrow">FarmX crop care</p>
+      <h1>Plant Disease Analyzer</h1>
+      <p>Upload a clear photo of an affected leaf to review possible symptoms and safe next steps.</p>
+    </div>
+    <span class="plant-head-icon" aria-hidden="true">&#127793;</span>
+  </header>
+
+  <div class="plant-layout">
+    <section class="plant-card plant-upload-card" aria-labelledby="upload-title">
+      <h2 id="upload-title">Analyze a plant photo</h2>
+      <p class="plant-muted">Use a close, well-lit photo of one leaf or plant part. JPG, PNG, or WEBP, up to 4 MB.</p>
+      <label class="plant-dropzone" id="plant-dropzone" for="plant-file">
+        <input id="plant-file" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+        <span class="plant-upload-icon" aria-hidden="true">&#8682;</span>
+        <strong>Choose a plant photo</strong>
+        <span>or drop an image here</span>
+      </label>
+      <input id="plant-camera" type="file" accept="image/*" capture="environment" hidden />
+      <div class="plant-actions">
+        <button class="plant-btn plant-btn-secondary" id="plant-camera-button" type="button">Take photo</button>
+        <button class="plant-btn plant-btn-secondary" id="plant-remove" type="button" disabled>Remove image</button>
+        <button class="plant-btn plant-btn-primary" id="plant-analyze" type="button" disabled>Analyze image</button>
+      </div>
+      <div class="plant-preview-wrap" id="plant-preview-wrap" hidden>
+        <img id="plant-preview" alt="Selected plant photo preview" />
+        <span id="plant-file-name"></span>
+      </div>
+      <div class="plant-progress" id="plant-progress" hidden>
+        <span class="plant-spinner" aria-hidden="true"></span>
+        <span id="plant-status" role="status" aria-live="polite">Preparing image...</span>
+      </div>
+      <p class="plant-error" id="plant-error" role="alert" hidden></p>
+      <p class="plant-disclaimer">This is an AI visual screening, not a confirmed diagnosis. Check uncertain results with your local KVK or agriculture officer.</p>
+      <p class="plant-privacy-note">Your photo is sent to the configured AI service for analysis and saved with this private report.</p>
+    </section>
+
+    <section class="plant-card plant-result-card" id="plant-result" aria-live="polite" hidden>
+      <div class="plant-result-head">
+        <div><p class="plant-eyebrow">Visual screening result</p><h2 id="result-disease"></h2></div>
+        <span class="plant-badge" id="result-certainty"></span>
+      </div>
+      <img class="plant-result-image" id="result-image" alt="Analyzed plant" />
+      <div class="plant-facts">
+        <div><span>Crop</span><strong id="result-crop"></strong></div>
+        <div><span>Category</span><strong id="result-category"></strong></div>
+        <div><span>Visible severity</span><strong id="result-severity"></strong></div>
+        <div><span>Calibrated confidence</span><strong id="result-confidence">Unavailable</strong></div>
+      </div>
+      <div class="plant-result-section"><h3>Visible symptoms</h3><ul id="result-symptoms"></ul></div>
+      <div class="plant-result-section"><h3>Possible causes</h3><ul id="result-causes"></ul></div>
+      <div class="plant-result-section"><h3>Conditions that may encourage it</h3><ul id="result-conditions"></ul></div>
+      <div class="plant-result-section"><h3>Care and treatment suggestions</h3><ul id="result-treatment"></ul></div>
+      <div class="plant-result-section"><h3>Prevention</h3><ul id="result-prevention"></ul></div>
+      <p class="plant-disclaimer">Do not apply a pesticide based only on this image. Confirm the problem and follow the current product label and local agricultural guidance.</p>
+      <p class="plant-sources">Guidance: <a href="https://agritech.tnau.ac.in/crop_protection/crop_prot.html" target="_blank" rel="noopener noreferrer">TNAU Crop Protection</a> · <a href="https://icar.gov.in/" target="_blank" rel="noopener noreferrer">ICAR</a></p>
+      <div class="plant-actions plant-result-actions">
+        <button class="plant-btn plant-btn-secondary" id="plant-download" type="button">Download report</button>
+        <button class="plant-btn plant-btn-primary" id="plant-another" type="button">Analyze another image</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="plant-card plant-history" aria-labelledby="history-title">
+    <div class="plant-history-head"><div><p class="plant-eyebrow">Your private history</p><h2 id="history-title">Previous analyses</h2></div><span class="plant-muted">Only you can open your reports and images.</span></div>
+    <% if (reports && reports.length) { %>
+      <div class="plant-history-list">
+        <% reports.forEach(report => { %>
+          <button class="plant-history-item" type="button" data-report-id="<%= report.id %>">
+            <span class="plant-history-leaf" aria-hidden="true">&#127793;</span>
+            <span><strong><%= report.crop_name %> - <%= report.disease_name %></strong><small><%= new Date(report.created_at).toLocaleString() %></small></span>
+            <span class="plant-history-open">View</span>
+          </button>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <p class="plant-muted" id="plant-empty-history">Your completed analyses will appear here.</p>
+      <div class="plant-history-list" id="plant-history-list"></div>
+    <% } %>
+  </section>
+</section>
+<script src="/js/plant-analyzer.js" defer></script>

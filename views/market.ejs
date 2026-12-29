@@ -1,72 +1,99 @@
-<h2>📊 Market Prices <small class="muted">updated daily</small></h2>
-<div class="card pad" style="max-width:640px;margin-top:24px">
-  <h3>🤖 AI Market Insight <small class="muted">— powered by Farmer One AI</small></h3>
-  <div id="ai-insight" style="margin-top:12px" aria-live="polite"></div>
-  <button id="ai-insight-btn" class="btn btn-primary btn-sm" style="margin-top:12px" onclick="loadInsight()">✨ Generate
-    AI Advice</button>
-</div>
+<section class="market-page" id="market-page" data-initial-location="<%= initialLocation %>" data-admin="<%= user && user.role === 'admin' ? 'true' : 'false' %>">
+  <header class="market-hero">
+    <div><p class="market-eyebrow">Verified mandi reports</p><h1>Market Prices</h1><p>Compare reported wholesale prices by crop, market, variety and grade.</p></div>
+    <% if (user && user.role === 'admin') { %><button class="market-button market-button-light" id="market-refresh" type="button">Refresh market data</button><% } %>
+  </header>
 
-<script>
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
+  <section class="market-panel market-location-panel" aria-labelledby="market-current-location-title">
+    <div class="market-panel-head">
+      <div><p class="market-eyebrow">Nearby reporting markets</p><h2 id="market-current-location-title">Your current location</h2></div>
+      <div class="market-location-actions">
+        <button class="market-button market-button-primary" id="market-detect-location" type="button">Refresh location</button>
+        <a class="market-button market-button-subtle" href="#market-search-title">Change location manually</a>
+      </div>
+    </div>
+    <p id="market-detection-status" class="market-location-text" aria-live="polite">FarmX uses your location to find nearby mandis. Coordinates are sent to the configured reverse-geocoding provider to label your area and are not saved to your account.</p>
+    <p class="market-location-attribution">Place labels: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>.</p>
+    <p id="market-detected-place" class="market-detected-place">Location not detected yet.</p>
+    <div class="market-nearby-controls">
+      <label>Search radius<select id="market-nearby-radius"><option value="10">10 km</option><option value="25" selected>25 km</option><option value="50">50 km</option><option value="100">100 km</option><option value="200">200 km</option></select></label>
+      <label class="market-remember-choice"><input type="checkbox" id="market-remember-manual" /> Remember my manual filters on this device</label>
+    </div>
+    <p class="market-muted">Distances appear only for mandis with coordinates recorded by an administrator and their source. A mandi can be nearby without having a saved price report.</p>
+    <div id="market-nearby-list" class="market-nearby-list" aria-live="polite"><p class="market-empty">Waiting for location permission...</p></div>
+    <div id="market-nearby-prices" class="market-nearby-prices" aria-live="polite"></div>
+    <% if (user && user.role === 'admin') { %>
+      <details class="market-admin-coordinates">
+        <summary>Add or update verified mandi coordinates</summary>
+        <form id="market-coordinate-form" class="market-coordinate-form">
+          <label>State<input name="state" required maxlength="120" /></label>
+          <label>District<input name="district" required maxlength="120" /></label>
+          <label>Mandi<input name="mandi" required maxlength="180" /></label>
+          <label>Latitude<input name="latitude" type="number" min="-90" max="90" step="0.0000001" required /></label>
+          <label>Longitude<input name="longitude" type="number" min="-180" max="180" step="0.0000001" required /></label>
+          <label>Coordinate source<input name="coordinate_source" placeholder="Official directory or verified map source" required maxlength="180" /></label>
+          <button class="market-button market-button-primary" type="submit">Save coordinates</button>
+        </form>
+        <p class="market-muted" id="market-coordinate-status"></p>
+      </details>
+    <% } %>
+  </section>
 
-  async function loadInsight() {
-    const box = document.getElementById("ai-insight");
-    const btn = document.getElementById("ai-insight-btn");
+  <section class="market-stats" aria-label="Market data summary">
+    <article><strong id="market-today-count">—</strong><span>Records reported today</span></article>
+    <article><strong id="market-market-count">—</strong><span>Markets in saved data</span></article>
+    <article><strong id="market-district-count">—</strong><span>Districts covered</span></article>
+    <article><strong id="market-newest-date">—</strong><span>Latest reporting date</span></article>
+  </section>
+  <p class="market-data-note" id="market-data-note">Prices are reported by market sources and may be delayed. Check the source and date before making a sale decision.</p>
 
-    btn.disabled = true;
-    box.textContent = "🤖 Analyzing today's prices...";
+  <section class="market-panel" aria-labelledby="market-search-title">
+    <div class="market-panel-head"><div><p class="market-eyebrow">Find nearby prices</p><h2 id="market-search-title">Search market reports</h2></div><button class="market-button market-button-subtle" id="market-use-location" type="button">Use my saved location</button></div>
+    <p class="market-location-text" id="market-location-text"></p>
+    <div class="market-filters">
+      <label>Search crop<input id="market-search" type="search" placeholder="Crop, variety or market" /></label>
+      <label>Crop category<select id="market-category"><option value="">All crop categories</option></select></label>
+      <label>State<select id="market-state"><option value="">All states</option></select></label>
+      <label>District<select id="market-district"><option value="">All districts</option></select></label>
+      <label>Market / Mandi<select id="market-market"><option value="">All markets</option></select></label>
+      <label>Crop<select id="market-crop"><option value="">All crops</option></select></label>
+      <label>Report date<input id="market-date" type="date" /></label>
+      <label>Sort by<select id="market-sort"><option value="date">Latest report</option><option value="modal_desc">Highest modal price</option><option value="modal_asc">Lowest modal price</option></select></label>
+    </div>
+    <div class="market-results-head"><span id="market-results-count">Loading prices...</span><span>Prices shown in the source unit, usually ₹/quintal</span></div>
+    <div class="market-table-wrap"><table class="market-table"><thead><tr><th>Crop / variety / grade</th><th>Market</th><th>Min</th><th>Max</th><th>Modal</th><th>Previous / change</th><th>Reported</th><th>Source</th><th>Trend</th></tr></thead><tbody id="market-results"><tr><td colspan="9">Loading reported prices...</td></tr></tbody></table></div>
+    <div class="market-pagination"><button class="market-button market-button-subtle" id="market-prev" type="button">Previous</button><span id="market-page-label"></span><button class="market-button market-button-subtle" id="market-next" type="button">Next</button></div>
+  </section>
 
-    try {
-      const r = await fetch("/market/api/insight");
-      const d = await r.json().catch(() => ({}));
+  <section class="market-panel" aria-labelledby="compare-title">
+    <p class="market-eyebrow">Same unit, variety and grade</p><h2 id="compare-title">Compare market prices</h2>
+    <div class="market-compare-form">
+      <label>Crop<select id="compare-crop"><option value="">Select a crop</option></select></label>
+      <label>Variety<select id="compare-variety"><option value="">Select a crop first</option></select></label>
+      <label>Grade<select id="compare-grade"><option value="">Select a crop first</option></select></label>
+      <button class="market-button market-button-primary" id="compare-button" type="button">Compare markets</button>
+    </div>
+    <p class="market-muted" id="compare-note">Each market shows its own reporting date. Records from different dates may not be directly comparable.</p>
+    <div id="compare-results" class="market-compare-results" aria-live="polite"><p class="market-empty">Choose a crop to compare reporting markets.</p></div>
+  </section>
 
-      if (r.ok && d.success && d.insight) {
-        box.innerHTML = escapeHtml(d.insight).replace(/\n/g, "<br>");
-        btn.textContent = "🔄 Regenerate";
-      } else {
-        box.textContent = "⚠️ " + (d.error || "Insight unavailable (HTTP " + r.status + ")");
-      }
-    } catch (err) {
-      box.textContent = "⚠️ Failed to load insight. Check your connection.";
-    } finally {
-      btn.disabled = false;
-    }
-  }
+  <section class="market-panel" aria-labelledby="history-title">
+    <p class="market-eyebrow">Recorded price history</p><h2 id="history-title">Price trends</h2>
+    <div class="market-history-form">
+      <label>Crop<select id="history-crop"><option value="">Select a crop</option></select></label>
+      <label>Market<select id="history-market"><option value="">Select a market</option></select></label>
+      <label>Variety, grade &amp; source<select id="history-group"><option value="">Select crop and market first</option></select></label>
+      <label>Period<select id="history-period"><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="3m">Last 3 months</option><option value="6m">Last 6 months</option></select></label>
+      <button class="market-button market-button-primary" id="history-load" type="button">Show trend</button>
+    </div>
+    <div class="market-chart-wrap"><canvas id="market-chart" width="900" height="330" role="img" aria-label="Daily minimum, modal, and maximum market prices"></canvas></div>
+    <p class="market-muted" id="market-history-note">Historical data begins when daily snapshots are collected. If there are too few saved reports, the chart will say so.</p>
+  </section>
 
-  // Auto-load once on page open
-  document.addEventListener("DOMContentLoaded", loadInsight);
-</script>
-<table class="table">
-  <thead>
-    <tr>
-      <th>Crop</th>
-      <th>Market</th>
-      <th>Price (₹/quintal)</th>
-      <th>Change</th>
-    </tr>
-  </thead>
-  <tbody>
-    <% prices.forEach(p=> { %>
-      <tr>
-        <td><strong>
-            <%= p.crop %>
-          </strong></td>
-        <td>
-          <%= p.market %>
-        </td>
-        <td>₹ <%= p.price.toLocaleString('en-IN') %>
-        </td>
-        <td class="<%= p.change_pct >= 0 ? 'up' : 'down' %>">
-          <%= p.change_pct>= 0 ? '▲' : '▼' %> <%= Math.abs(p.change_pct) %>%
-        </td>
-      </tr>
-      <% }) %>
-  </tbody>
-</table>
+  <section class="market-panel market-insight-panel">
+    <div><p class="market-eyebrow">FarmX AI Assistant</p><h2>Explain these market reports</h2><p class="market-muted">The assistant uses saved crop, market, source and reporting-date records. It does not predict future prices.</p></div>
+    <button id="ai-insight-btn" class="market-button market-button-primary" type="button">Generate market insight</button>
+    <div id="ai-insight" class="market-insight-output" aria-live="polite"></div>
+  </section>
+</section>
+<script src="/js/market-prices.js" defer></script>

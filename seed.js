@@ -3,6 +3,8 @@
    Existing user accounts and orders are never modified. */
 require("dotenv").config();
 const { Pool } = require("pg");
+const fs = require("fs");
+const path = require("path");
 
 if (!process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL is required.");
@@ -10,7 +12,10 @@ if (!process.env.DATABASE_URL) {
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false },
+  ssl: {
+    ca: fs.readFileSync(path.join(__dirname, "certs", "prod-ca-2021.crt"), "utf8"),
+    rejectUnauthorized: true
+  },
   max: 2
 });
 

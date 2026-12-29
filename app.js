@@ -10,6 +10,7 @@ const cheerio = require("cheerio");
 
 const db = require("./config/db");
 const { attachUser, refreshCart } = require("./middleware/auth");
+const { recordAcropSnapshot, refreshOfficialMarketPrices } = require("./services/market-data-service");
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -43,7 +44,7 @@ app.set("layout", "layout");
 
 app.use(express.static(path.join(__dirname, "public")));
 app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+app.use(express.json({ limit: "7mb" }));
 
 app.use(
   session({
@@ -499,8 +500,10 @@ async function updateMarketPrices() {
       saved++;
     }
 
+    const historySaved = await recordAcropSnapshot(records);
+
     insightCache.generatedAt = 0; // regenerate AI insight with fresh prices
-    console.log(`[ACROP] Saved ${saved} of ${records.length} crop prices.`);
+    console.log(`[ACROP] Saved ${saved} current rows and ${historySaved} new history records.`);
 
     return { success: true, fetched: records.length, saved };
   } catch (error) {
@@ -526,6 +529,13 @@ function requireAccess(req, res, next) {
   res.status(403).json({ success: false, error: "Not allowed." });
 }
 
+function requireRefreshAdmin(req, res, next) {
+  const key = process.env.REFRESH_KEY;
+  if (key && req.get("x-refresh-key") === key) return next();
+  if (req.session.user?.role === "admin") return next();
+  res.status(403).json({ success: false, error: "Administrator access is required to refresh market data." });
+}
+
 /* =====================================================
    MARKET API
 ===================================================== */
@@ -538,25 +548,6 @@ app.get("/market/api/acrop", requireAccess, async (req, res) => {
   } catch (error) {
     console.error("[ACROP] API error:", error.message);
     res.status(502).json({ success: false, error: error.message });
-  }
-});
-
-// Saved prices from MySQL.
-app.get("/market/api/prices", async (req, res) => {
-  try {
-    const [records] = await db.query(
-      `SELECT crop, market, price, min_price, max_price,
-              arrival_date, price_unit, change_pct, updated_at
-       FROM market_prices
-       WHERE market = ?
-       ORDER BY crop ASC`,
-      [MARKET_NAME]
-    );
-
-    res.json({ success: true, count: records.length, records });
-  } catch (error) {
-    console.error("[Market API] Database error:", error.message);
-    res.status(500).json({ success: false, error: "Database query failed." });
   }
 });
 
@@ -607,21 +598,22 @@ app.get("/market/api/insight", async (req, res) => {
 });
 
 // Manual refresh.
-app.post("/market/api/refresh", requireAccess, async (req, res) => {
+app.post("/market/api/refresh", requireRefreshAdmin, async (req, res) => {
   const result = await updateMarketPrices();
+  const agmarknet = await refreshOfficialMarketPrices();
 
-  if (!result.success) {
+  if (!result.success && !agmarknet.success) {
     return res.status(result.busy ? 409 : 502).json({
       success: false,
-      error: result.error || result.message || "Refresh failed."
+      error: result.error || result.message || agmarknet.error || "Refresh failed."
     });
   }
 
   res.json({
     success: true,
-    message: "Market prices refreshed successfully.",
-    fetched: result.fetched,
-    saved: result.saved
+    message: "Market refresh finished. See each source result.",
+    acrop: result,
+    agmarknet
   });
 });
 
@@ -636,6 +628,12 @@ app.use("/cart", require("./routes/cart"));
 app.use("/orders", require("./routes/orders"));
 app.use("/market", require("./routes/market"));
 app.use("/ai", require("./routes/ai"));
+app.use("/government-schemes", require("./routes/government-schemes"));
+app.use("/plant-analyzer", require("./routes/plant-analyzer"));
+app.use("/weather", require("./routes/weather"));
+app.use("/government-schemes", require("./routes/government-schemes"));
+app.use("/plant-analyzer", require("./routes/plant-analyzer"));
+app.use("/weather", require("./routes/weather"));
 
 // Lightweight platform health check (also verifies the database connection).
 app.get("/health", async (req, res) => {

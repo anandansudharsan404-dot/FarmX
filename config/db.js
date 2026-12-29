@@ -1,5 +1,7 @@
 require("dotenv").config();
 const { Pool } = require("pg");
+const fs = require("fs");
+const path = require("path");
 
 if (!process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL is required. Set the Supabase PostgreSQL connection string.");
@@ -7,7 +9,10 @@ if (!process.env.DATABASE_URL) {
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: true },
+  ssl: {
+    ca: fs.readFileSync(path.join(__dirname, "..", "certs", "prod-ca-2021.crt"), "utf8"),
+    rejectUnauthorized: true
+  },
   max: Number(process.env.DB_POOL_MAX || 5),
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 10000
@@ -27,7 +32,8 @@ async function runQuery(client, sql, params = []) {
   let statement = toPostgres(sql);
   if (isInsert && !/\bRETURNING\b/i.test(statement)) statement += " RETURNING id";
   const result = await client.query(statement, params);
-  if (isInsert) return [{ insertId: result.rows[0]?.id ?? null }];
+  if (isInsert) return [{ insertId: result.rows[0]?.id ?? null, affectedRows: result.rowCount }];
+  result.rows.affectedRows = result.rowCount;
   return [result.rows];
 }
 
